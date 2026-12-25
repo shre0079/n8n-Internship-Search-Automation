@@ -1,0 +1,894 @@
+{
+  "name": "Internship Finder: DevOps, Backend, Platform and SRE",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### Failure alerts\nThese emails are sent only for automatic runs, not when you click Execute. Add a Schedule Trigger and activate the workflow to use them.",
+        "height": 150,
+        "width": 560,
+        "color": 7
+      },
+      "id": "364df240-e288-4ef0-aace-3e49aca66f14",
+      "name": "Note: Failure alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        680
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Please read\nJob sites have rules about automated access, and LinkedIn's terms do not allow scraping. You are responsible for how you use this. Keep the delay between requests, use it only for your own job search, and check every job on the company's own site.",
+        "height": 250,
+        "width": 560,
+        "color": 3
+      },
+      "id": "ceda66f2-1fae-4fe0-8ce3-989ebd7136c3",
+      "name": "Note: Use responsibly",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Make it yours\n- `searches` and `locations`: what and where to look\n- `minScore`: 65 for fewer, stronger matches. 40 to see more.\n- `blockedCompanies`: names to always skip\n- **Different field?** Edit the word lists in `Screen Titles` and `Score Against Description`\n\nThe second CSV lists every job left out and why. Use it to tune the score.",
+        "height": 330,
+        "width": 560,
+        "color": 5
+      },
+      "id": "0500e7fd-8deb-43c5-a5ee-cc88d40bc1da",
+      "name": "Note: Customise",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Internship finder: DevOps, Backend, Platform, SRE\nSearches public job listings, reads each description, scores every job from 0 to 100 and emails you the new matches as a CSV.\n\n## Quick setup checklist\n\n**Credentials** (create them in n8n)\n- [ ] **Google Sheets OAuth2**: select it in `Read Seen Jobs` and `Commit to Sheet`\n- [ ] **SMTP**: select it in `Send Email with Attachment` and `Alert Email`. Gmail needs an app password.\n\n**Google Sheet template**\n- [ ] Make a Google Sheet with a tab named `SentJobs`\n- [ ] Import `sheet-template.csv` into it, or leave the tab empty: the headers are added on the first run\n- [ ] Copy the sheet ID from its address: `/d/THIS_PART/edit`\n\n**Settings** (in `Set Keywords & Config`)\n- [ ] `googleSheetId`, `emailFrom`, `emailTo`\n- [ ] Put your own addresses in `Alert Email` too\n\n**Environment variables**\n- None needed. All settings are in the config node.\n\n**First run**\n- [ ] Set `pagesPerSearch` to 1, keep two searches, then click Execute\n- [ ] Check the email and the sheet, then restore your settings",
+        "height": 680,
+        "width": 620,
+        "color": 4
+      },
+      "id": "8d72884f-c462-464f-9f4e-c62838ee6436",
+      "name": "Note: Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1040,
+        -420
+      ]
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        128
+      ],
+      "id": "dc2b70e7-cbac-1a48-97a3-e804a500b2db",
+      "name": "When clicking 'Execute workflow'"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ─────────────── EDIT YOUR SETTINGS HERE ───────────────\nconst config = {\n  // ── 1. Fill these in first (see the setup checklist note) ──\n  googleSheetId: 'YOUR_GOOGLE_SHEET_ID',  // the long code between /d/ and /edit in the sheet's address\n  sheetTabName: 'SentJobs',\n  emailFrom: 'YOUR_SENDER_EMAIL',         // the address your SMTP account sends from\n  emailTo: 'YOUR_RECIPIENT_EMAIL',\n  timeZone: 'Asia/Kolkata',               // only used for the date on the files\n\n  // ── 2. Change these if you like ──\n  // What to type into LinkedIn. Most important first: if LinkedIn slows us down, the last ones are skipped.\n  searches: [\n    'DevOps Intern', 'Backend Developer Intern', 'Site Reliability Engineer Intern', 'Platform Engineer Intern',\n    'Cloud Engineer Intern', 'Backend Engineer Intern', 'SRE Intern', 'Infrastructure Engineer Intern',\n    'Java Spring Boot Intern', 'Software Engineer Intern', 'SDE Intern', 'Kubernetes Intern', 'AWS Intern',\n    'Golang Intern', 'Python Backend Intern', 'Node.js Backend Intern', 'MLOps Intern', 'Data Platform Engineer Intern'\n  ],\n  // Add more places if you want, e.g. ['India', 'Singapore', 'Germany']. Each one repeats every search.\n  locations: ['India'],\n  postedWithinDays: 7,\n  pagesPerSearch: 3,          // LinkedIn gives 10 jobs per page\n  secondsBetweenRequests: 6,  // keep this at 5 or more\n  maxDescriptionsToRead: 60,  // extra jobs wait for the next run, they are not lost\n  minScore: 50,               // 0-100. Raise to 65 for fewer, stronger matches. Lower to 40 to see more.\n  // \"Pvt Ltd\", \"Private Limited\" etc. are ignored, so the plain name is enough.\n  blockedCompanies: []        // e.g. ['Example Training Institute']\n};\nconst missing = Object.keys(config).filter(k => /^YOUR_/.test(String(config[k])));\nif (missing.length) throw new Error('Setup not finished. Fill in these settings in \"Set Keywords & Config\": ' + missing.join(', '));\nreturn [{ json: config }];"
+      },
+      "id": "33d5df96-3218-ab70-9365-e62dbbb16215",
+      "name": "Set Keywords & Config",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Keywords & Config').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set Keywords & Config').first().json.sheetTabName }}"
+        },
+        "options": {}
+      },
+      "id": "c0d4e4ce-0f9e-c073-43ca-36983df027ce",
+      "name": "Read Seen Jobs",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        32,
+        128
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Set Keywords & Config').first().json;\nconst items = [];\n// Page 1 of every search first, then page 2, so the best results come in early.\nfor (let page = 1; page <= c.pagesPerSearch; page++)\n  for (const location of c.locations)\n    for (const keyword of c.searches)\n      items.push({ json: { keyword, location, page, start: (page - 1) * 10,\n        postedWithinSeconds: Math.round(c.postedWithinDays * 86400), waitSeconds: c.secondsBetweenRequests } });\nreturn items;"
+      },
+      "id": "f80e129d-c9ce-6580-e396-7a850a846698",
+      "name": "Expand Searches × Pages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        128
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "15af2a1d-2606-4ca7-ce10-6cbacc556772",
+      "name": "Loop Over Search Pages",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        432,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Skip a request when it cannot help: that search has run out, or LinkedIn asked us to slow down.\nconst item = $input.first().json;\nconst history = [];\nfor (let i = 0; i < $runIndex; i++) {\n  try { history.push(...$('Parse Job Cards').all(0, i).map(x => x.json)); } catch (e) { break; }\n}\nlet skip = '';\n// Two refusals in a row, or a stop already made earlier in this loop\nif (history.length >= 2 && history.slice(-2).every(h => h.rateLimited)) skip = 'LinkedIn rate limit';\nelse if (history.length >= 3 && history.slice(-3).every(h => h.blocked)) skip = 'LinkedIn login wall';\nelse if (history.some(h => h.keyword === item.keyword && h.location === item.location && !h.pageError && h.parsedCount === 0)) skip = 'No more results';\nreturn [{ json: { ...item, fetch: !skip, skipReason: skip || null } }];"
+      },
+      "id": "249a3d77-c1db-02d5-8b7c-1320945ba02d",
+      "name": "Skip Finished Searches",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "aad304c1-f9c1-6376-a9ec-e1b76136fae7",
+              "leftValue": "={{ $json.fetch }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "13d9f5a9-2922-15b7-8a86-32309b6b12cb",
+      "name": "Fetch This Page?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        848,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords={{ encodeURIComponent($json.keyword) }}&location={{ encodeURIComponent($json.location) }}&f_JT=I&f_TPR=r{{ $json.postedWithinSeconds }}&start={{ $json.start }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept",
+              "value": "text/html"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "en-US,en;q=0.9"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "maxRedirects": 3
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "id": "e22fe7f5-0e13-b0e8-22f5-b21fe917acd7",
+      "name": "Search LinkedIn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1056,
+        320
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const res = $input.first().json || {};\nconst c = $('Set Keywords & Config').first().json;\nconst status = Number(res.statusCode ?? 0); // 0 = no answer at all (timeout, network error)\nconst html = typeof res.body === 'string' ? res.body : (typeof res.data === 'string' ? res.data : '');\nconst rateLimited = status === 429 || status === 999;\nlet waitSeconds = c.secondsBetweenRequests;\nif (rateLimited) {\n  const h = res.headers || {};\n  const raw = String(h[Object.keys(h).find(k => k.toLowerCase() === 'retry-after')] ?? '').trim();\n  const secs = raw === '' ? NaN : (Number.isFinite(Number(raw)) ? Number(raw) : (Date.parse(raw) - Date.now()) / 1000);\n  waitSeconds = Math.max(1, Math.min(900, Math.ceil(Number.isFinite(secs) ? secs : 60)));\n}\nconst clean = v => String(v || '')\n  .replace(/<(br|\\/p|\\/li|\\/div|\\/h\\d|\\/ul)\\b[^>]*>/gi, '\\n').replace(/<[^>]+>/g, ' ')\n  .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))\n  .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))\n  .replace(/&quot;/g, '\"').replace(/&apos;/g, \"'\").replace(/&nbsp;/g, ' ')\n  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')\n  .replace(/[^\\S\\n]+/g, ' ').replace(/\\s*\\n\\s*/g, '\\n').trim();\nconst oneLine = v => clean(v).replace(/\\s+/g, ' ');\nconst ctx = $('Skip Finished Searches').first().json;\nconst attr = (block, re) => (block.match(re) || [])[1] || '';\nconst jobs = [];\nif (status === 200) for (const b of html.split(/<li\\b[^>]*>/i).slice(1)) {\n  const Title = oneLine(attr(b, /class=[\"'][^\"']*base-search-card__title[^\"']*[\"'][^>]*>([\\s\\S]*?)<\\/h[1-6]>/i));\n  const Company = oneLine(attr(b, /class=[\"'][^\"']*base-search-card__subtitle[^\"']*[\"'][^>]*>([\\s\\S]*?)<\\/h[1-6]>/i));\n  const ApplyLink = attr(b, /href=[\"'](https?:\\/\\/[^\"']*linkedin\\.com\\/jobs\\/view\\/[^\"'?#]+)/i);\n  if (!Title || !Company || !ApplyLink) continue;\n  jobs.push({\n    ListingID: attr(b, /data-entity-urn=[\"'][^\"']*:(\\d+)[\"']/i) || attr(ApplyLink, /(\\d{6,})\\/?$/),\n    Title, Company, ApplyLink,\n    CompanyURL: attr(b, /href=[\"'](https?:\\/\\/[^\"']*linkedin\\.com\\/company\\/[^\"'?#]+)/i),\n    Location: oneLine(attr(b, /class=[\"'][^\"']*job-search-card__location[^\"']*[\"'][^>]*>([\\s\\S]*?)<\\/span>/i)),\n    DatePosted: attr(b, /<time[^>]*datetime=[\"']([^\"']+)[\"']/i),\n    KeywordMatch: ctx.keyword\n  });\n}\nconst blocked = jobs.length === 0 && status === 200 && /authwall|checkpoint\\/|join linkedin/i.test(html);\nlet pageError = null;\nif (rateLimited) pageError = 'Rate limited (HTTP ' + status + ')';\nelse if (status !== 200) pageError = status ? 'HTTP ' + status : 'No response';\nelse if (blocked) pageError = 'Login wall';\nelse if (!jobs.length && html.replace(/<!--[\\s\\S]*?-->/g, '').trim().length > 500) pageError = 'Page layout not recognised';\n// An empty page with no error just means this search has no more results.\nreturn [{ json: { _page: true, keyword: ctx.keyword, location: ctx.location, page: ctx.page,\n  parsedCount: jobs.length, pageError, rateLimited, blocked, waitSeconds, jobs } }];"
+      },
+      "id": "700fc7d3-5c76-ec4d-a3e3-fd634d95290f",
+      "name": "Parse Job Cards",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1264,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "amount": "={{ $json.waitSeconds }}"
+      },
+      "id": "de3d0797-c8fb-83b9-f8cf-82e5a72b15e2",
+      "name": "Wait Between Searches",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1472,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Joins repeats: the same listing found by several searches, and the same role posted once per city.\nconst pages = $input.all().map(i => i.json);\nconst fetched = pages.filter(p => p._page);\nconst failedPages = fetched.filter(p => p.pageError);\nconst skippedPages = pages.filter(p => !p._page && /rate limit|login wall/i.test(p.skipReason || '')).length;\nconst cards = fetched.flatMap(p => p.jobs || []);\nif (!cards.length) {\n  const why = [...new Set(failedPages.map(p => p.pageError))].join(', ') || 'every search came back empty';\n  throw new Error(`No job cards found on ${fetched.length} pages (${why}).`);\n}\nconst norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim();\nconst add = (list, v) => (!v || list.includes(v)) ? list : [...list, v];\nconst byId = new Map();\nfor (const j of cards) {\n  const id = j.ListingID || j.ApplyLink;\n  const old = byId.get(id);\n  if (old) old.keywords = add(old.keywords, j.KeywordMatch);\n  else byId.set(id, { ...j, ids: [id], places: add([], j.Location), keywords: add([], j.KeywordMatch) });\n}\nconst byRole = new Map();\nfor (const j of byId.values()) {\n  const key = norm(j.Company) + '|' + norm(j.Title);\n  const old = byRole.get(key);\n  if (!old) { byRole.set(key, j); continue; }\n  const [main, extra] = (j.DatePosted || '') > (old.DatePosted || '') ? [j, old] : [old, j];\n  for (const f of ['ids', 'places', 'keywords']) extra[f].forEach(v => { main[f] = add(main[f], v); });\n  byRole.set(key, main);\n}\nconst jobs = [...byRole.values()].map(({ ids, places, keywords, ...j }) => ({ json: { ...j,\n  AllListingIDs: ids.join(','), Location: places.join(' | '), KeywordMatch: keywords.join(', ') } }));\nreturn [{ json: { _report: true, cards: cards.length, uniqueRoles: jobs.length,\n  failedPages: failedPages.length, skippedPages } }, ...jobs];"
+      },
+      "id": "5d1af338-cbcd-5262-0749-9c4545d271c6",
+      "name": "Merge Duplicates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Removes jobs already emailed, or already read and rejected, in an earlier run.\nconst seen = new Set();\nfor (const { json: r } of $('Read Seen Jobs').all())\n  for (const v of [...String(r.AllListingIDs || '').split(','), r.ListingID, r.ApplyLink]) {\n    const k = String(v ?? '').trim().toLowerCase();\n    if (k) seen.add(k);\n  }\nlet alreadySent = 0;\nconst out = [];\nfor (const item of $input.all()) {\n  const j = item.json;\n  if (j._report) { out.push(item); continue; }\n  const ids = [...String(j.AllListingIDs).split(','), j.ApplyLink].map(v => v.trim().toLowerCase());\n  if (ids.some(i => seen.has(i))) alreadySent++; else out.push(item);\n}\nconst report = out.find(i => i.json._report);\nif (report) report.json.alreadySent = alreadySent;\nreturn out;"
+      },
+      "id": "22bf499e-4a0d-ba2e-85d7-091dbc9fe805",
+      "name": "Remove Already Sent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        848,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Sorts each title: core = clearly your field, check = decide from the description, or rejected with a reason.\nconst c = $('Set Keywords & Config').first().json;\nconst norm = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();\nconst companyName = s => norm(s).replace(/\\b(pvt|private|ltd|limited|llp|llc|inc|technologies|solutions)\\b/g, ' ').replace(/\\s+/g, ' ').trim();\nconst blocked = c.blockedCompanies.map(companyName).filter(Boolean);\n\nconst INTERN = /\\b(interns?|internships?|trainee|co-?op|apprentice(ship)?|industrial training)\\b/i;\nconst SENIOR = /\\b(senior|sr|lead|principal|staff|head|director)\\b/i;\nconst CORE = [\n  ['DevOps', /\\bdev\\s?-?(sec)?-?ops\\b|\\bci\\s?\\/?\\s?cd\\b|\\bgitops\\b|\\b(build|release)\\s+(engineer(ing)?)\\b|\\bbuild\\s*(and|&)\\s*release\\b/i],\n  ['SRE', /\\bsite reliability\\b|\\bsre\\b|\\breliability engineer(ing)?\\b(?=.*\\b(software|cloud|platform)\\b)|\\bobservability\\b/i],\n  ['ML Platform', /\\bml\\s?ops\\b|\\bllm\\s?ops\\b|\\b(ml|ai|llm|gpu)\\s+(infra(structure)?|platform|systems?)\\b|\\b(llm|ml|ai|model)\\s+inference\\b|\\binference engineer\\b/i],\n  ['Data Platform', /\\bdata (platform|infrastructure)\\b|\\bkafka\\b/i],\n  ['Platform', /\\bplatform\\s+(engineer(ing)?|developer|reliability|operations|ops)\\b|\\bdeveloper (infrastructure|platform|productivity|experience)\\b|\\binternal tools\\b/i],\n  ['Backend', /\\bback\\s?-?\\s?end\\b|\\bserver\\s?-?side\\b|\\bjava\\b(?!\\s*script)|\\bspring\\s?boot\\b|\\bgolang\\b|\\bgo (developer|engineer)\\b|\\bnode\\s?\\.?\\s?js\\b|\\bmicroservices?\\b|\\bapi (engineer|develop(er|ment))\\b|\\bruby on rails\\b|\\bdistributed (systems?|computing)\\b/i],\n  ['Cloud', /\\bcloud(ops)?\\b|\\baws\\b|\\bazure\\b|\\bgcp\\b|\\bkubernetes\\b|\\bdocker\\b|\\bterraform\\b/i],\n  ['Infrastructure', /\\blinux\\b|\\binfrastructure (software|automation)\\b/i]\n];\nconst CHECK = [\n  ['Infrastructure', /\\binfra(structure)?\\b|\\bsystems? (engineer(ing)?|software|administrat(or|ion))\\b|\\bsys\\s?admin\\b|\\bnetwork (engineer(ing)?|automation)\\b|\\bproduction engineer(ing)?\\b|\\bit operations\\b/i],\n  ['Data Platform', /\\bdata engineer(ing)?\\b/i],\n  ['Software', /\\bsoftware (engineer(ing)?|develop(er|ment)|intern(ship)?|trainee)\\b|\\btechnical staff\\b|\\bsde\\b|\\bswe\\b|\\bfull\\s?-?\\s?stack\\b|\\bproduct engineer(ing)?\\b|\\bpython\\b|\\bengineering intern(ship)?\\b|\\b(developer|programmer|technology|tech) (intern(ship)?|trainee)\\b|\\.net\\b/i]\n];\n// Never relevant, whatever else the title says.\nconst NEVER = /\\b(recruit(er|ment|ing)?|talent acquisition|human resources?|hr|trainer|tutor|teacher|teaching|faculty|instructor|kitchen|telecall(er|ing)|counsell?(or|ing)|non\\s?-?\\s?voice|voice process|back\\s?-?\\s?end process|bpo|data entry|courses?|(product|program|project|account) manag(er|ement)|salesforce|sap|data (analy\\w+|scien\\w+)|civil|highways?|construction|mechanical|ambassador)\\b/i;\n// Not relevant when this is the job itself (\"Cloud Sales Intern\"). Fine when it is only the team (\"DevOps Intern - Sales Platform\").\nconst TOPIC = /\\b(marketing|(pre-?)?sales|business (development|analyst|intelligence)|bde|finance|accounts?|accounting|legal|content|writer|seo|social media|customer|community|video|hardware|vlsi|rtl|embedded|electrical|electronics|(?<!\\b(cloud|platform|devops|it|network|infrastructure) )operations)\\b/i;\nconst TOPIC_IS_JOB = new RegExp(TOPIC.source + '\\\\s*((\\\\w+\\\\s+)?(interns?|internship|trainee|executive|associate|specialist)\\\\b|$)', 'i');\n// Other kinds of tech work: rejected unless a core word is there too (\"Backend & Frontend Developer\").\nconst OTHER_TECH = /\\b(front\\s?-?\\s?end|react|angular|vue|javascript|java script|ui|ux|android|ios|flutter|mobile|wordpress|shopify|graphic|design(er)?|data (analy\\w+|scien\\w+)|qa|tester|testing|game|unity|salesforce|sap|power bi)\\b/i;\n\nfunction judge(j) {\n  const t = String(j.Title || '');\n  const co = companyName(j.Company);\n  const hit = blocked.find(b => (' ' + co + ' ').includes(' ' + b + ' '));\n  if (hit) return { reject: 'Blocked company' };\n  const claim = t.match(/^(.+?)\\s+is\\s+hiring\\b/i);\n  if (claim) {\n    const named = companyName(claim[1]);\n    if (named && !co.includes(named) && !named.includes(co)) return { reject: `Title says \"${claim[1]}\" is hiring but ${j.Company} posted it` };\n  }\n  if (SENIOR.test(t.replace(/technical staff|to lead\\b/gi, ' '))) return { reject: 'Senior role' };\n  if (NEVER.test(t)) return { reject: 'Different field' };\n  const techWord = [...CORE, ...CHECK].some(([, re]) => re.test(t));\n  if (TOPIC.test(t) && (!techWord || TOPIC_IS_JOB.test(t))) return { reject: 'Different field' };\n  const hasIntern = INTERN.test(t);\n  const core = CORE.find(([, re]) => re.test(t));\n  if (core) return { TitleTier: hasIntern ? 'core' : 'check', CoreRole: true, RoleCategory: core[0], TitleHasIntern: hasIntern };\n  if (OTHER_TECH.test(t)) return { reject: 'Different kind of tech role' };\n  const check = CHECK.find(([, re]) => re.test(t));\n  if (check) return { TitleTier: 'check', CoreRole: false, RoleCategory: check[0], TitleHasIntern: hasIntern };\n  return { reject: 'Title is not DevOps, backend, platform, SRE or similar' };\n}\n\nconst candidates = [], rejected = [];\nlet report = { _report: true };\nfor (const { json: j } of $input.all()) {\n  if (j._report) { report = { ...j }; continue; }\n  const v = judge(j);\n  if (v.reject) rejected.push({ Title: j.Title, Company: j.Company, Location: j.Location, Reason: v.reject, ApplyLink: j.ApplyLink });\n  else candidates.push({ ...j, ...v });\n}\nconst rank = j => (j.TitleTier === 'core' ? 2 : 0) + (j.CoreRole ? 1 : 0);\ncandidates.sort((a, b) => rank(b) - rank(a) || String(b.DatePosted).localeCompare(String(a.DatePosted)));\nconst now = candidates.slice(0, c.maxDescriptionsToRead);\nreturn [{ json: { ...report, rejected, overLimit: candidates.length - now.length } }, ...now.map(json => ({ json }))];"
+      },
+      "id": "c9b08f3b-d976-b1c6-1e66-db7497d12ea8",
+      "name": "Screen Titles",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1056,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "240ef097-734f-d14a-7834-d981d920e3ab",
+      "name": "Loop Over Jobs",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1680,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Skip a request when it cannot help: that search has run out, or LinkedIn asked us to slow down.\nconst item = $input.first().json;\nconst history = [];\nfor (let i = 0; i < $runIndex; i++) {\n  try { history.push(...$('Read Job Details').all(0, i).map(x => x.json)); } catch (e) { break; }\n}\nlet skip = '';\n// Two refusals in a row, or a stop already made earlier in this loop\nif (history.length >= 2 && history.slice(-2).every(h => h.rateLimited)) skip = 'LinkedIn rate limit';\nelse if (history.length >= 3 && history.slice(-3).every(h => h.blocked)) skip = 'LinkedIn login wall';\nelse if (item._report || !item.ListingID) skip = 'Nothing to fetch';\nreturn [{ json: { ...item, fetch: !skip, skipReason: skip || null } }];"
+      },
+      "id": "d51c9f35-b771-47dc-d58c-a4932943e488",
+      "name": "Skip If Rate Limited",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1888,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "68753776-4c34-d1a2-03c1-ef60dd9cfe11",
+              "leftValue": "={{ $json.fetch }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f45bdf62-5a62-7ee1-a341-801936033064",
+      "name": "Fetch Details?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2096,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/{{ $json.ListingID }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept",
+              "value": "text/html"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "en-US,en;q=0.9"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "maxRedirects": 3
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "id": "112eb71f-5d19-72d0-d632-4d8e493a2baf",
+      "name": "Get Job Description",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2304,
+        128
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const res = $input.first().json || {};\nconst c = $('Set Keywords & Config').first().json;\nconst status = Number(res.statusCode ?? 0); // 0 = no answer at all (timeout, network error)\nconst html = typeof res.body === 'string' ? res.body : (typeof res.data === 'string' ? res.data : '');\nconst rateLimited = status === 429 || status === 999;\nlet waitSeconds = c.secondsBetweenRequests;\nif (rateLimited) {\n  const h = res.headers || {};\n  const raw = String(h[Object.keys(h).find(k => k.toLowerCase() === 'retry-after')] ?? '').trim();\n  const secs = raw === '' ? NaN : (Number.isFinite(Number(raw)) ? Number(raw) : (Date.parse(raw) - Date.now()) / 1000);\n  waitSeconds = Math.max(1, Math.min(900, Math.ceil(Number.isFinite(secs) ? secs : 60)));\n}\nconst clean = v => String(v || '')\n  .replace(/<(br|\\/p|\\/li|\\/div|\\/h\\d|\\/ul)\\b[^>]*>/gi, '\\n').replace(/<[^>]+>/g, ' ')\n  .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))\n  .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))\n  .replace(/&quot;/g, '\"').replace(/&apos;/g, \"'\").replace(/&nbsp;/g, ' ')\n  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')\n  .replace(/[^\\S\\n]+/g, ' ').replace(/\\s*\\n\\s*/g, '\\n').trim();\nconst oneLine = v => clean(v).replace(/\\s+/g, ' ');\nconst job = $('Skip If Rate Limited').first().json;\nconst Description = clean((html.match(/class=[\"'][^\"']*show-more-less-html__markup[^\"']*[\"'][^>]*>([\\s\\S]*?)(?:<button|<\\/section>)/i) || [])[1]);\nconst criteria = {};\nfor (const m of html.matchAll(/description__job-criteria-subheader[^>]*>([\\s\\S]*?)<\\/h3>[\\s\\S]*?description__job-criteria-text[^>]*>([\\s\\S]*?)<\\/span>/gi))\n  criteria[oneLine(m[1]).toLowerCase()] = oneLine(m[2]);\nconst blocked = status === 200 && !Description && /authwall|checkpoint\\/|join linkedin/i.test(html);\nreturn [{ json: { ...job, _detail: true, DetailStatus: Description ? 'ok' : 'failed', Description,\n  EmploymentType: criteria['employment type'] || '',\n  Applicants: oneLine((html.match(/num-applicants__caption[^>]*>([\\s\\S]*?)</i) || [])[1]),\n  Closed: /closed-job__flavor|no longer accepting applications/i.test(html),\n  rateLimited, blocked, waitSeconds } }];"
+      },
+      "id": "cd38d2bb-62be-5b13-42df-27d954df7408",
+      "name": "Read Job Details",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2512,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "amount": "={{ $json.waitSeconds }}"
+      },
+      "id": "c5d9c676-7fb0-670f-f9df-c0a258c07082",
+      "name": "Wait Between Jobs",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2720,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Reads the description and gives each job a score from 0 to 100.\nconst c = $('Set Keywords & Config').first().json;\nconst SKILLS = [ // [name, points, pattern]\n  ['DevOps', 6, /\\bdev\\s?-?(sec)?ops\\b|\\bsite reliability\\b|\\bsre\\b/i], ['Kubernetes', 6, /\\bkubernetes\\b|\\bk8s\\b|\\bhelm\\b(?!\\s+of)/i],\n  ['Docker', 6, /\\bdocker\\b|\\bcontaineri[sz]/i], ['CI/CD', 6, /\\bci\\s?\\/\\s?cd\\b|\\bjenkins\\b|\\bgithub actions\\b|\\bgitlab ci\\b|\\bargo\\s?cd\\b/i],\n  ['Terraform/IaC', 6, /\\bterraform\\b|\\bansible\\b|\\binfrastructure as code\\b|\\bcloudformation\\b/i],\n  ['AWS', 6, /\\baws\\b|\\bamazon web services\\b/i], ['Azure', 6, /\\bazure\\b/i], ['GCP', 6, /\\bgcp\\b|\\bgoogle cloud\\b/i],\n  ['Linux', 6, /\\blinux\\b|\\bunix\\b/i], ['Monitoring', 6, /\\bprometheus\\b|\\bgrafana\\b|\\bobservability\\b|\\bdatadog\\b|\\bcloudwatch\\b|\\belk\\b/i],\n  ['Scripting', 4, /\\bbash\\b|\\bshell script/i], ['Backend', 5, /\\bback\\s?-?end\\b|\\bserver\\s?-?side\\b/i],\n  ['Java', 5, /\\bjava\\b(?!\\s*script)/i], ['Spring', 5, /\\bspring\\s?(boot|framework|mvc|cloud)\\b/i],\n  ['Go', 5, /\\b[Gg]olang\\b|\\bGo(?=\\s*(?:[\\/)]|(?:,|or|and)\\s*(?:Java|Python|Rust|Node|C\\+\\+|Kafka|Ruby|Docker|Kubernetes|AWS)\\b))|[,\\/(]\\s?Go(?=\\s*(?:[,\\/).]|or\\b|and\\b|$))|\\b(?:in|with|using) Go\\b/], ['Node.js', 5, /\\bnode\\s?\\.?\\s?js\\b|\\bexpress\\.?js\\b/i],\n  ['Python', 3, /\\bpython\\b|\\bdjango\\b|\\bfastapi\\b|\\bflask\\b/i], ['APIs', 5, /\\brest(ful)?[\\s-]*apis?\\b|\\bgrpc\\b|\\bgraphql\\b/i],\n  ['Microservices', 5, /\\bmicro\\s?-?services?\\b|\\bdistributed systems?\\b/i], ['Messaging', 5, /\\bkafka\\b|\\brabbitmq\\b|\\bmessage queues?\\b/i],\n  ['Databases', 5, /\\b(my|postgre|no)?sql\\b|\\bpostgres\\b|\\bmongo\\s?db\\b|\\bredis\\b|\\bdynamodb\\b/i],\n  ['Networking', 4, /\\btcp\\/?ip\\b|\\bdns\\b|\\bload balanc/i]\n];\nconst FRONTEND = [/\\bReact(\\.?[Jj][Ss]| Native)?\\b|\\breact\\.?js\\b/, /\\bangular\\b/i, /\\bvue\\b/i, /\\bhtml5?\\b/i, /\\bcss3?\\b/i, /\\bfigma\\b/i, /\\btailwind\\b/i, /\\bflutter\\b|\\bandroid\\b|\\bios\\b/i, /\\bui\\s?\\/\\s?ux\\b/i];\n// Money the applicant must pay. Checked clause by clause, so \"no stipend and a training fee\" is still caught.\nconst FEE = /\\b(registration|training|course|enrol+ment|application processing|joining|onboarding|certificat(e|ion)|program(me)?|internship)\\s+(fees?|charges?)\\b|\\bfees?\\s*(of|:|-|is|are)?\\s*(rs|inr|₹)|\\bpay\\s+(an?|the|any)\\s+(\\w+\\s+)?fees?\\b|\\bsecurity deposit\\b|\\brefundable\\s+(deposit|amount|fee)\\b/i;\nconst PAY = /\\b(pay|payment of)\\s+(an?\\s+)?(rs|inr|₹)\\s*\\d/i;\nconst PAY_IS_INCOME = /\\b(stipend|salary|we (will )?pay|per month)\\b|\\/\\s?month/i;\nconst FEE_DENIED = /\\b(no|not|never|zero|without|free|waived|reimburs\\w*|sponsor\\w*|cover(s|ed)?)\\b|n['’]t\\b/i;\nconst FEE_WARNING = /\\b(beware|fraud\\w*|scam\\w*|fake)\\b|\\b(not|never)\\s+(\\w+\\s+)?(charge|ask|collect|require|take|demand)\\b|n['’]t\\s+(charge|ask|collect|require|take|demand)\\b/i;\nconst asksForMoney = s => !FEE_WARNING.test(s) && s.split(/[,;]|\\s(?:and|but)\\s/i)\n  .some(p => (FEE.test(p) && !FEE_DENIED.test(p)) || (PAY.test(p) && !PAY_IS_INCOME.test(s)));\n// Years that are not a requirement: a degree, a bond, or the experience of the company's own people.\nconst YEARS = /(\\d+)\\s*(?:\\+|plus)?\\s*(?:(?:-|–|to)\\s*\\d+\\s*\\+?\\s*)?(?:years?|yrs?)\\b/i;\nconst OTHER_YEARS = /years?[\\s-]*(degree|b\\.?\\s?tech|course|program|bond|agreement)|\\bbond\\b|\\b(engineers|mentors?|experts|leaders|team) (with|having|who have)\\b|\\b(company|founded|founders?|legacy|combined|collective|we have)\\b|\\bour\\s+\\d|over the (last|past)/i;\n\nfunction score(j) {\n  const text = j.Description || '';\n  const sentences = text.replace(/\\bRs\\.\\s*/gi, 'Rs ').split(/[.!?]\\s+|\\n+/);\n  const flags = [];\n  let reject = '';\n  if (j.Closed) reject = 'No longer accepting applications';\n  if (j.DetailStatus !== 'ok') {\n    // LinkedIn stopped us: try again next run. The page itself is broken: send clear titles with a warning.\n    const stopped = j.rateLimited || j.blocked || /rate limit|login wall/i.test(j.skipReason || '');\n    const s = 60;\n    return { MatchScore: s, Skills: '', Flags: 'Description could not be read, check for fees yourself',\n      Decision: reject ? 'reject' : stopped || j.TitleTier !== 'core' ? 'deferred' : s >= c.minScore ? 'keep' : 'reject', Reason: reject || 'Score below minimum' };\n  }\n  if (sentences.some(asksForMoney)) reject = reject || 'Asks the applicant to pay';\n  const saysIntern = /\\b(interns?|internships?|stipend|trainee|apprentice)\\b/i.test(text);\n  if (!j.TitleHasIntern && !saysIntern) reject = reject || 'Nothing says this is an internship';\n  let years = 0;\n  for (const s of sentences) {\n    if (!/\\b(experience|exp|required?|minimum)\\b/i.test(s) || OTHER_YEARS.test(s)) continue;\n    const m = s.match(YEARS);\n    if (m && +m[1] >= 2 && +m[1] <= 15) years = Math.max(years, +m[1]);\n  }\n  if (years && !j.TitleHasIntern) reject = reject || `Asks for ${years}+ years of experience`;\n  if (years) flags.push(`Mentions ${years}+ years of experience`);\n\n  const found = SKILLS.filter(([, , re]) => re.test(text));\n  const frontend = FRONTEND.filter(re => re.test(text)).length;\n  let s = (j.TitleTier === 'core' || j.CoreRole ? 50 : 25) + (j.TitleHasIntern ? 10 : 5);\n  s += Math.min(35, found.reduce((n, [, p]) => n + p, 0));\n  if ((Date.now() - Date.parse(j.DatePosted)) / 864e5 <= 3) s += 5;\n  if (!found.length && text.length > 300) { s -= 15; flags.push('Description names no matching skills'); }\n  if (frontend > found.length || (frontend >= 3 && frontend >= found.length)) { s -= 10; flags.push('Mostly frontend'); }\n  if (years) s -= 10;\n  if (/\\bun-?paid\\b|\\bno stipend\\b|\\bwithout stipend\\b/i.test(text)) flags.push('Unpaid');\n  else if (/\\bperformance[\\s-]*based\\s+(stipend|pay)/i.test(text)) flags.push('Stipend depends on performance');\n  s = Math.max(0, Math.min(100, s));\n  if (!reject && s < c.minScore) reject = `Score ${s} is below ${c.minScore}` + (flags.length ? ` (${flags.join(', ')})` : '');\n  return { MatchScore: s, Skills: found.map(f => f[0]).join(', '), Flags: flags.join('; '), Decision: reject ? 'reject' : 'keep', Reason: reject };\n}\nconst out = [], reports = [];\nfor (const { json: j } of $input.all()) {\n  if (j._report) { reports.push({ json: j }); continue; }\n  const { Description, ...rest } = j;\n  out.push({ json: { ...rest, ...score(j) } });\n}\nout.sort((a, b) => b.json.MatchScore - a.json.MatchScore || String(b.json.DatePosted).localeCompare(String(a.json.DatePosted)));\nreturn [...out, ...reports];"
+      },
+      "id": "b75ac5e5-21bd-7817-9a02-2a6445304147",
+      "name": "Score Against Description",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1888,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const all = $input.all().map(i => i.json);\nconst report = all.find(j => j._report) || {};\nconst jobs = all.filter(j => j.Decision === 'keep');\nconst waiting = all.filter(j => j.Decision === 'deferred').length + (report.overLimit || 0);\nconst rejected = [...all.filter(j => j.Decision === 'reject'), ...(report.rejected || [])];\nconst { timeZone } = $('Set Keywords & Config').first().json;\nconst today = new Date().toLocaleDateString('en-CA', { timeZone }); // YYYY-MM-DD\nconst cell = v => { const s = String(v ?? ''); return '\"' + (/^[=+\\-@\\t\\r]/.test(s) ? \"'\" + s : s).replace(/\"/g, '\"\"') + '\"'; };\nconst csv = (cols, rows) => Buffer.from('\\uFEFF' + [cols.map(x => cell(x[0])).join(','),\n  ...rows.map((r, i) => cols.map(x => cell(x[1](r, i))).join(','))].join('\\r\\n'), 'utf8').toString('base64');\nconst f = k => r => r[k];\nconst main = csv([['#', (r, i) => i + 1], ['Match Score', f('MatchScore')], ['Role Type', f('RoleCategory')], ['Job Title', f('Title')],\n  ['Company', f('Company')], ['Location', f('Location')], ['Date Posted', f('DatePosted')], ['Matching Skills', f('Skills')],\n  ['Watch Out For', f('Flags')], ['Applicants', f('Applicants')], ['Found By', f('KeywordMatch')],\n  ['Apply Link', f('ApplyLink')], ['Company Page', f('CompanyURL')]], jobs);\nconst rej = csv([['Job Title', f('Title')], ['Company', f('Company')], ['Location', f('Location')], ['Why It Was Left Out', f('Reason')],\n  ['Match Score', f('MatchScore')], ['Link', f('ApplyLink')]], rejected);\n\nconst esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst row = j => `<tr><td style=\"padding:6px\"><b>${j.MatchScore}</b></td><td style=\"padding:6px\"><a href=\"${esc(j.ApplyLink)}\">${esc(j.Title)}</a><br>`\n  + `${esc(j.Company)}, ${esc(j.Location)}<br><small>${esc(j.Skills)}${j.Flags ? ' <b>' + esc(j.Flags) + '</b>' : ''}</small></td></tr>`;\nconst notes = [`${report.uniqueRoles || 0} roles found, ${report.alreadySent || 0} already handled in earlier runs, ${rejected.length} left out (reasons in the second file).`];\nif (waiting) notes.push(`${waiting} more jobs still need their description read. They will be checked next run.`);\nif (report.failedPages || report.skippedPages) notes.push(`Incomplete run: ${report.failedPages || 0} search pages failed and ${report.skippedPages || 0} were skipped because LinkedIn limited us.`);\nconst html = `<div style=\"font-family:Arial,sans-serif;font-size:14px\"><p>${jobs.length\n  ? `${jobs.length} new matching internships. Best matches first. Check each one on the company's own careers page before applying.`\n  : 'No new matching internships this time.'}</p>${jobs.length ? `<table>${jobs.slice(0, 20).map(row).join('')}</table>` : ''}`\n  + `${jobs.length > 20 ? `<p>${jobs.length - 20} more are in the attached file.</p>` : ''}<p style=\"color:#555\">${notes.map(esc).join('<br>')}</p></div>`;\nreturn [{ json: { totalJobs: jobs.length, generatedAt: today, html }, binary: {\n  data: { data: main, mimeType: 'text/csv', fileName: `internships_${today}.csv` },\n  rejected: { data: rej, mimeType: 'text/csv', fileName: `left_out_${today}.csv` } } }];"
+      },
+      "id": "482770f3-6a84-5631-cbb9-ab5c0aa38c66",
+      "name": "Generate CSV Attachment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2096,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Set Keywords & Config').first().json.emailFrom }}",
+        "toEmail": "={{ $('Set Keywords & Config').first().json.emailTo }}",
+        "subject": "=🎯 {{ $json.totalJobs }} New Internships — {{ $json.generatedAt }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false,
+          "attachments": "data,rejected"
+        }
+      },
+      "id": "e122cd00-c118-8f94-04af-4e99bc5b5d22",
+      "name": "Send Email with Attachment",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2304,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Remembers emailed jobs, and jobs whose description was read and rejected, so neither is processed again.\n// Jobs that are still waiting are not remembered, so the next run picks them up.\nconst SentOn = new Date().toISOString();\nreturn $('Score Against Description').all().map(i => i.json).filter(j => j.Decision === 'keep' || j.Decision === 'reject').map(j => ({ json: {\n  ListingID: j.ListingID, Title: j.Title, Company: j.Company, Location: j.Location, DatePosted: j.DatePosted,\n  ApplyLink: j.ApplyLink, AllListingIDs: j.AllListingIDs, MatchScore: j.MatchScore, RoleCategory: j.RoleCategory,\n  Status: j.Decision === 'keep' ? 'sent' : 'left out', SentOn } }));"
+      },
+      "id": "e83ab964-e22a-86cf-fcb4-a69d0aae2ca4",
+      "name": "List Jobs To Remember",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2512,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Keywords & Config').first().json.googleSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set Keywords & Config').first().json.sheetTabName }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "handlingExtraData": "insertInNewColumn"
+        }
+      },
+      "id": "b2e1aeeb-308d-0db1-e1f6-72f95bc6ebd7",
+      "name": "Commit to Sheet (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        2720,
+        -80
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        480
+      ],
+      "id": "13390f65-dde4-fde1-830a-bb717b3355c7",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nconst message = d.execution?.error?.message || d.trigger?.error?.message || d.message || 'Unknown error';\nreturn [{ json: { date: new Date().toISOString().slice(0, 10), step: d.execution?.lastNodeExecuted || 'unknown',\n  message, link: d.execution?.url || '',\n  action: '1) LinkedIn page layout changed  2) LinkedIn is limiting this IP, wait a few hours  3) Network problem  4) Google Sheets login expired' } }];"
+      },
+      "id": "14343b24-82ee-3099-141d-96f28b749d41",
+      "name": "Error Handler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "sender@example.com",
+        "toEmail": "you@example.com",
+        "subject": "=⚠️ LinkedIn Scraper FAILED — {{ $json.date }}",
+        "emailFormat": "text",
+        "text": "=Error: {{ $json.message }}\nStep: {{ $json.step }}\n{{ $json.link }}\n\nWhat to check:\n{{ $json.action }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "404aa030-3ad4-ab1c-1c25-0ba63e873360",
+      "name": "Alert Email (on failure)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        32,
+        480
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Set Keywords & Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Keywords & Config": {
+      "main": [
+        [
+          {
+            "node": "Read Seen Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Seen Jobs": {
+      "main": [
+        [
+          {
+            "node": "Expand Searches × Pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expand Searches × Pages": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Search Pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Search Pages": {
+      "main": [
+        [
+          {
+            "node": "Merge Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Finished Searches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Remove Already Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Already Sent": {
+      "main": [
+        [
+          {
+            "node": "Screen Titles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Screen Titles": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Jobs": {
+      "main": [
+        [
+          {
+            "node": "Score Against Description",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip If Rate Limited",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score Against Description": {
+      "main": [
+        [
+          {
+            "node": "Generate CSV Attachment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate CSV Attachment": {
+      "main": [
+        [
+          {
+            "node": "Send Email with Attachment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email with Attachment": {
+      "main": [
+        [
+          {
+            "node": "List Jobs To Remember",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Jobs To Remember": {
+      "main": [
+        [
+          {
+            "node": "Commit to Sheet (Google Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip Finished Searches": {
+      "main": [
+        [
+          {
+            "node": "Fetch This Page?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch This Page?": {
+      "main": [
+        [
+          {
+            "node": "Search LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Search Pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "Parse Job Cards",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Job Cards": {
+      "main": [
+        [
+          {
+            "node": "Wait Between Searches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Between Searches": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Search Pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip If Rate Limited": {
+      "main": [
+        [
+          {
+            "node": "Fetch Details?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Details?": {
+      "main": [
+        [
+          {
+            "node": "Get Job Description",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Job Description": {
+      "main": [
+        [
+          {
+            "node": "Read Job Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Job Details": {
+      "main": [
+        [
+          {
+            "node": "Wait Between Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Between Jobs": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Error Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Handler": {
+      "main": [
+        [
+          {
+            "node": "Alert Email (on failure)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}
